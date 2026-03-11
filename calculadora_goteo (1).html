@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora Goteo Invisible – Standard Finance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg:        #0B0B0F;
+  --surface:   #13131A;
+  --surface2:  #1C1C26;
+  --border:    #2A2A38;
+  --gold:      #F0A500;
+  --gold-dim:  #F0A50022;
+  --red:       #FF3B30;
+  --green:     #30D158;
+  --text:      #E8E8F0;
+  --muted:     #666680;
+  --mono:      'JetBrains Mono', monospace;
+  --display:   'Bebas Neue', sans-serif;
+  --body:      'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: var(--body);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0 0 80px;
+}
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(160deg, #0B0B0F 0%, #13101A 60%, #0B0B0F 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 20px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%;
+  transform: translateX(-50%);
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(240,165,0,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  padding: 4px 14px;
+  border-radius: 2px;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(42px, 10vw, 72px);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero-sub {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 380px;
+  margin: 0 auto 28px;
+}
+
+/* live total pill in hero */
+.hero-total {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 16px 32px;
+  gap: 4px;
+}
+
+.hero-total-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hero-total-value {
+  font-family: var(--display);
+  font-size: 42px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+  transition: all 0.3s;
+}
+
+.hero-total-year {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #aaa;
+}
+
+/* ── TABS ── */
+.tabs-wrap {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px 0;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.tab-btn:hover { border-color: var(--gold); color: var(--gold); }
+.tab-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000;
+  font-weight: 700;
+}
+
+/* ── MAIN LAYOUT ── */
+.main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px 0;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 32px 0 16px;
+}
+
+.section-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.section-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ── EXPENSE ROW ── */
+.expense-list { display: flex; flex-direction: column; gap: 10px; }
+
+.expense-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  transition: border-color 0.2s;
+}
+
+.expense-row:focus-within { border-color: var(--gold); }
+
+.expense-row-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.expense-emoji { font-size: 20px; flex-shrink: 0; }
+
+.expense-name {
+  flex: 1;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.expense-total-inline {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 90px;
+  text-align: right;
+  transition: color 0.2s;
+}
+
+.expense-row-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.input-group { display: flex; flex-direction: column; gap: 4px; }
+
+.input-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.input-field {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 8px 10px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+  -moz-appearance: textfield;
+}
+
+.input-field::-webkit-outer-spin-button,
+.input-field::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.input-field:focus { border-color: var(--gold); }
+
+.freq-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  width: 100%;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  appearance: none;
+}
+
+.freq-select:focus { border-color: var(--gold); }
+
+/* toggle switch for enabled/disabled */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.toggle input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.toggle input:checked + .toggle-slider { background: var(--gold); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(14px); }
+
+.expense-row.disabled { opacity: 0.35; }
+.expense-row.disabled .expense-total-inline { color: var(--muted); }
+
+/* ── RESULTS PANEL ── */
+.results {
+  margin-top: 36px;
+  background: linear-gradient(135deg, #1A1200, #0F0F1A);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  padding: 28px 22px;
+}
+
+.results-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.results-box { display: flex; flex-direction: column; gap: 6px; }
+
+.results-box-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.results-box-value {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 1px;
+  transition: all 0.3s;
+}
+
+.results-box-value.month { color: var(--gold); }
+.results-box-value.year  { color: #fff; }
+
+/* breakdown bars */
+.breakdown { margin-bottom: 24px; }
+
+.breakdown-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bar-label {
+  font-size: 12px;
+  color: #ccc;
+  width: 150px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--gold);
+  transition: width 0.4s ease;
+}
+
+.bar-amount {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+  min-width: 80px;
+  text-align: right;
+}
+
+/* insight box */
+.insight {
+  background: rgba(240,165,0,0.07);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #ccc;
+  font-family: var(--mono);
+}
+
+.insight strong { color: var(--gold); }
+.insight b { color: #fff; }
+
+/* ── FOOTER ── */
+.footer {
+  max-width: 680px;
+  margin: 48px auto 0;
+  padding: 24px 16px 0;
+  border-top: 1px solid #1a1a1a;
+  text-align: center;
+}
+
+.footer-note {
+  color: #2e2e3e;
+  font-size: 11px;
+  font-family: var(--mono);
+  line-height: 2;
+  margin-bottom: 12px;
+}
+
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #333;
+  line-height: 2.2;
+}
+
+.footer-copy .brand { color: var(--gold); font-weight: 700; }
+.footer-copy .name  { color: #fff; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 420px) {
+  .expense-row-inputs { grid-template-columns: 1fr 1fr; }
+  .results-grid { grid-template-columns: 1fr; }
+  .results-box-value { font-size: 28px; }
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.expense-row { animation: fadeUp 0.3s ease both; }
+
+.pulse {
+  animation: pulseAnim 0.4s ease;
+}
+@keyframes pulseAnim {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">💧 Calculadora Interactiva</div>
+  <h1>GOTEO<br><span>INVISIBLE</span></h1>
+  <p class="hero-sub">Escribí tus gastos reales y descubrí cuánto dinero se escapa sin que lo notes.</p>
+  <div class="hero-total">
+    <div class="hero-total-label">📉 Total mensual del goteo</div>
+    <div class="hero-total-value" id="heroMonth">$0</div>
+    <div class="hero-total-year" id="heroYear">$0 al año</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ SECCIÓN 1: CONSUMO COTIDIANO ══ -->
+  <div class="section-header">
+    <span class="section-icon">☕</span>
+    <div>
+      <div class="section-title">CONSUMO COTIDIANO</div>
+      <div class="section-desc">Lo que gastás sin pensarlo, todos los días</div>
+    </div>
+  </div>
+
+  <div class="expense-list" id="list-cotidiano"></div>
+
+  <!-- ══ SECCIÓN 2: STREAMING & SUSCRIPCIONES ══ -->
+  <div class="section-header">
+    <span class="section-icon">📱</span>
+    <div>
+      <div class="section-title">STREAMING & SUSCRIPCIONES</div>
+      <div class="section-desc">Plataformas que cobran aunque no las uses</div>
+    </div>
+  </div>
+
+  <div class="expense-list" id="list-streaming"></div>
+
+  <!-- ══ SECCIÓN 3: DIGITAL OLVIDADO ══ -->
+  <div class="section-header">
+    <span class="section-icon">☁️</span>
+    <div>
+      <div class="section-title">DIGITAL OLVIDADO</div>
+      <div class="section-desc">Apps y almacenamiento que pagás y olvidaste</div>
+    </div>
+  </div>
+
+  <div class="expense-list" id="list-digital"></div>
+
+  <!-- ══ SECCIÓN 4: MOVILIDAD ══ -->
+  <div class="section-header">
+    <span class="section-icon">🚗</span>
+    <div>
+      <div class="section-title">MOVILIDAD</div>
+      <div class="section-desc">Los costos que "no se sienten" porque son chicos</div>
+    </div>
+  </div>
+
+  <div class="expense-list" id="list-movilidad"></div>
+
+  <!-- ══ SECCIÓN 5: TRAMPAS FINANCIERAS ══ -->
+  <div class="section-header">
+    <span class="section-icon">🏦</span>
+    <div>
+      <div class="section-title">TRAMPAS FINANCIERAS</div>
+      <div class="section-desc">El banco gana cuando vos no prestás atención</div>
+    </div>
+  </div>
+
+  <div class="expense-list" id="list-financiero"></div>
+
+  <!-- ══ RESULTADOS ══ -->
+  <div class="results" id="results">
+    <div class="results-title">🚨 Tu resumen del goteo</div>
+    <div class="results-grid">
+      <div class="results-box">
+        <div class="results-box-label">Perdés por mes</div>
+        <div class="results-box-value month" id="resMonth">$0</div>
+      </div>
+      <div class="results-box">
+        <div class="results-box-label">Perdés por año</div>
+        <div class="results-box-value year" id="resYear">$0</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">↳ desglose por rubro</div>
+      <div id="barsContainer"></div>
+    </div>
+
+    <div class="insight" id="insightBox">
+      Completá los campos arriba para ver tu resumen personalizado.
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <p class="footer-note">* Valores orientativos. Editá cada campo con tus gastos reales.<br>Frecuencias: diario = ×22 días hábiles, semanal = ×4, quincenal = ×2, mensual = ×1.</p>
+  <p class="footer-copy">
+    © 2026 <span class="brand">Standard Finance S.A.S</span><br>
+    by <span class="name">Sebastián Cerri</span> — Asesor Financiero
+  </p>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const sections = [
+  {
+    id: 'cotidiano',
+    items: [
+      { id:'cafe',      emoji:'☕', name:'Café fuera de casa',         amount:3750,  freq:'diario',    enabled:true  },
+      { id:'dulce',     emoji:'🥐', name:'Algo dulce con el café',     amount:2500,  freq:'diario',    enabled:true  },
+      { id:'agua',      emoji:'💧', name:'Agua/gaseosa en la calle',   amount:1800,  freq:'diario',    enabled:true  },
+      { id:'almuerzo',  emoji:'🍱', name:'Almuerzo afuera (trabajo)',  amount:8000,  freq:'diario',    enabled:false },
+      { id:'cigarros',  emoji:'🚬', name:'Cigarrillos',                amount:4500,  freq:'diario',    enabled:false },
+      { id:'delivery',  emoji:'🛵', name:'Delivery',                   amount:4000,  freq:'semanal',   enabled:true  },
+    ]
+  },
+  {
+    id: 'streaming',
+    items: [
+      { id:'netflix',   emoji:'🎬', name:'Netflix',                    amount:9000,  freq:'mensual',   enabled:true  },
+      { id:'spotify',   emoji:'🎵', name:'Spotify',                    amount:6500,  freq:'mensual',   enabled:true  },
+      { id:'flow',      emoji:'📺', name:'Flow / streaming deportivo', amount:6500,  freq:'mensual',   enabled:true  },
+      { id:'disney',    emoji:'🏰', name:'Disney+',                    amount:7000,  freq:'mensual',   enabled:false },
+      { id:'hbo',       emoji:'🎭', name:'Max (HBO)',                   amount:7500,  freq:'mensual',   enabled:false },
+    ]
+  },
+  {
+    id: 'digital',
+    items: [
+      { id:'icloud',    emoji:'☁️', name:'iCloud / Google One',        amount:3000,  freq:'mensual',   enabled:true  },
+      { id:'youtube',   emoji:'▶️', name:'YouTube Premium',            amount:4500,  freq:'mensual',   enabled:true  },
+      { id:'vpn',       emoji:'🔒', name:'VPN / antivirus premium',    amount:2500,  freq:'mensual',   enabled:false },
+      { id:'appmovil',  emoji:'📲', name:'App de celular olvidada',    amount:2000,  freq:'mensual',   enabled:false },
+    ]
+  },
+  {
+    id: 'movilidad',
+    items: [
+      { id:'uber',      emoji:'🚖', name:'Uber / Cabify',              amount:3500,  freq:'semanal',   enabled:true  },
+      { id:'peaje',     emoji:'🛣️', name:'Peajes (tag autopista)',     amount:2000,  freq:'semanal',   enabled:true  },
+      { id:'estacion',  emoji:'🅿️', name:'Estacionamiento',           amount:1500,  freq:'semanal',   enabled:false },
+      { id:'nafta',     emoji:'⛽', name:'Nafta viajes innecesarios',  amount:5000,  freq:'semanal',   enabled:false },
+    ]
+  },
+  {
+    id: 'financiero',
+    items: [
+      { id:'comision',  emoji:'🏦', name:'Comisiones bancarias',       amount:3500,  freq:'mensual',   enabled:true  },
+      { id:'tardanza',  emoji:'⏰', name:'Servicios pagados tarde',    amount:3000,  freq:'mensual',   enabled:true  },
+      { id:'minimo',    emoji:'💳', name:'Intereses por pago mínimo',  amount:12000, freq:'mensual',   enabled:true  },
+    ]
+  },
+];
+
+const freqMultiplier = {
+  'diario':     22,
+  'semanal':    4,
+  'quincenal':  2,
+  'mensual':    1,
+};
+
+// state: id → { amount, freq, enabled }
+const state = {};
+
+// ══════════════════════════════════════════
+//  BUILD UI
+// ══════════════════════════════════════════
+sections.forEach(sec => {
+  const container = document.getElementById('list-' + sec.id);
+  sec.items.forEach((item, idx) => {
+    state[item.id] = { amount: item.amount, freq: item.freq, enabled: item.enabled };
+
+    const row = document.createElement('div');
+    row.className = 'expense-row' + (item.enabled ? '' : ' disabled');
+    row.id = 'row-' + item.id;
+    row.style.animationDelay = (idx * 0.05) + 's';
+
+    row.innerHTML = `
+      <div class="expense-row-top">
+        <span class="expense-emoji">${item.emoji}</span>
+        <span class="expense-name">${item.name}</span>
+        <span class="expense-total-inline" id="inline-${item.id}">$0</span>
+        <div class="toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-${item.id}" ${item.enabled ? 'checked' : ''}/>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="expense-row-inputs">
+        <div class="input-group">
+          <span class="input-label">$ Monto</span>
+          <input class="input-field" type="number" id="amt-${item.id}" value="${item.amount}" min="0" placeholder="0"/>
+        </div>
+        <div class="input-group">
+          <span class="input-label">Cantidad</span>
+          <input class="input-field" type="number" id="qty-${item.id}" value="1" min="1" placeholder="1"/>
+        </div>
+        <div class="input-group">
+          <span class="input-label">Frecuencia</span>
+          <select class="freq-select" id="freq-${item.id}">
+            <option value="diario"    ${item.freq==='diario'?'selected':''}>Diario</option>
+            <option value="semanal"   ${item.freq==='semanal'?'selected':''}>Semanal</option>
+            <option value="quincenal" ${item.freq==='quincenal'?'selected':''}>Quincenal</option>
+            <option value="mensual"   ${item.freq==='mensual'?'selected':''}>Mensual</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(row);
+
+    // events
+    const amtInput  = document.getElementById('amt-'    + item.id);
+    const qtyInput  = document.getElementById('qty-'    + item.id);
+    const freqSel   = document.getElementById('freq-'   + item.id);
+    const toggleEl  = document.getElementById('toggle-' + item.id);
+
+    const update = () => {
+      const amt  = parseFloat(amtInput.value)  || 0;
+      const qty  = parseFloat(qtyInput.value)  || 1;
+      const freq = freqSel.value;
+      state[item.id] = { amount: amt * qty, freq, enabled: toggleEl.checked };
+      updateInline(item.id);
+      recalcAll();
+    };
+
+    amtInput.addEventListener('input',  update);
+    qtyInput.addEventListener('input',  update);
+    freqSel.addEventListener('change',  update);
+    toggleEl.addEventListener('change', () => {
+      row.classList.toggle('disabled', !toggleEl.checked);
+      state[item.id].enabled = toggleEl.checked;
+      updateInline(item.id);
+      recalcAll();
+    });
+
+    // init inline
+    updateInline(item.id);
+  });
+});
+
+// ══════════════════════════════════════════
+//  CALC
+// ══════════════════════════════════════════
+function monthlyOf(id) {
+  const s = state[id];
+  if (!s.enabled) return 0;
+  return s.amount * (freqMultiplier[s.freq] || 1);
+}
+
+function updateInline(id) {
+  const el = document.getElementById('inline-' + id);
+  const m  = monthlyOf(id);
+  el.textContent = fmt(m);
+  el.style.color = m > 0 && state[id].enabled ? '#F0A500' : '#666680';
+}
+
+function recalcAll() {
+  // totals per section
+  const sectionTotals = {};
+  let grandTotal = 0;
+
+  sections.forEach(sec => {
+    let st = 0;
+    sec.items.forEach(item => { st += monthlyOf(item.id); });
+    sectionTotals[sec.id] = st;
+    grandTotal += st;
+  });
+
+  const grandYear = grandTotal * 12;
+
+  // hero
+  animVal('heroMonth', grandTotal);
+  document.getElementById('heroYear').textContent = fmt(grandYear) + ' al año';
+
+  // results
+  animVal('resMonth', grandTotal);
+  animVal('resYear',  grandYear);
+
+  // bars
+  const barContainer = document.getElementById('barsContainer');
+  barContainer.innerHTML = '';
+
+  const sectionNames = {
+    cotidiano:   '☕ Consumo diario',
+    streaming:   '📱 Streaming',
+    digital:     '☁️ Digital',
+    movilidad:   '🚗 Movilidad',
+    financiero:  '🏦 Finanzas',
+  };
+
+  sections.forEach(sec => {
+    const val = sectionTotals[sec.id];
+    if (val <= 0) return;
+    const pct = grandTotal > 0 ? (val / grandTotal * 100) : 0;
+
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label">${sectionNames[sec.id]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="bar-amount">${fmt(val)}</div>
+    `;
+    barContainer.appendChild(row);
+  });
+
+  // insight
+  const talleres = grandYear > 0 ? Math.floor(grandYear / 15000) : 0;
+  const insightEl = document.getElementById('insightBox');
+
+  if (grandTotal === 0) {
+    insightEl.innerHTML = 'Activá los rubros que aplican a tu vida para ver tu resumen.';
+  } else {
+    insightEl.innerHTML = `
+      Con <strong>${fmt(grandYear)}</strong> al año podés pagar
+      <b>${talleres} taller${talleres !== 1 ? 'es' : ''} Efecto Multiplicador</b>,
+      o moverlos a un FCI Money Market y que trabajen solos mientras vos dormís.<br><br>
+      Solo recuperando <strong>${fmt(Math.round(grandTotal * 0.3))}/mes</strong>
+      (el 30% de tu goteo) ya cubrís el taller y te sobra para invertir.
+    `;
+  }
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('es-AR');
+}
+
+const animTargets = {};
+function animVal(elId, target) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const current = animTargets[elId] || 0;
+  animTargets[elId] = target;
+
+  if (current === target) return;
+
+  const start     = current;
+  const diff      = target - start;
+  const duration  = 350;
+  const startTime = performance.now();
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val  = start + diff * ease;
+
+    if (elId === 'heroMonth' || elId === 'resMonth' || elId === 'resYear') {
+      el.textContent = fmt(val);
+    } else {
+      el.textContent = fmt(val) + ' al año';
+    }
+
+    if (progress < 1) requestAnimationFrame(step);
+    else animTargets[elId] = target;
+  }
+  requestAnimationFrame(step);
+}
+
+// initial render
+recalcAll();
+</script>
+</body>
+</html>
